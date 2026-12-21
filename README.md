@@ -24,7 +24,7 @@ All projects share this folder's tools and one usage counter, so the 90% warning
 
 1. Link the project (creates the folder if needed):
    ```
-   python D:\Multi-agent\tools\init_project.py D:\Projects\my-app
+   python D:\Projects\Multi-agent\tools\init_project.py D:\Projects\my-app
    ```
    This adds `CLAUDE.md` (it imports the shared rules), `.claude/settings.json` (the usage hooks), the `/agents-status` command, and runs `git init` if needed. It's safe to run again, and it keeps any existing files and settings.
 2. Fill in the "This project" section of the new `CLAUDE.md`: what the project is, the stack, and how to run tests.

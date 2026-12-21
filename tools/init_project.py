@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Link a project folder to the shared multi-agent setup.
 
-  python D:/Multi-agent/tools/init_project.py <project folder> [--no-git]
+  python D:/Projects/Multi-agent/tools/init_project.py <project folder> [--no-git]
 
 Creates or updates in the project:
-  CLAUDE.md                            imports the shared orchestrator rules (@D:/Multi-agent/CLAUDE.md)
+  CLAUDE.md                            imports the shared orchestrator rules (@D:/Projects/Multi-agent/CLAUDE.md)
   .claude/settings.json                the usage hooks, pointing at the shared tools (existing settings kept)
   .claude/commands/agents-status.md    the /agents-status command
 and runs `git init` if the folder is not a git repo yet.
