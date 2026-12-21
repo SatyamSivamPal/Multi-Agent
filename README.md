@@ -1,0 +1,49 @@
+# Multi-agent setup
+
+Claude Code on **Opus 5.5** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
+
+- **Claude Opus 5.5**: planning, hard bugs, final review
+- **Claude Sonnet 5.5**: main coding
+- **Claude Haiku 5.5**: quick lookups, summaries, docs
+- **GPT 6.3 Astra** (Codex CLI): tests, second-opinion review
+- **GPT 6.2 Sol** (Codex CLI): research write-ups, backup coder
+
+When an agent reaches **90% of its daily budget**, you get a Windows notification and a message in the chat. That agent's new tasks are blocked, and the orchestrator asks you before moving its work to another agent.
+
+## Use it
+Start Claude Code in this folder with Opus 5.5 (`claude --model opus`), then just describe the work. The rules the orchestrator follows are in `CLAUDE.md`.
+
+- `/agents-status`: each agent's usage and the running tasks
+- `python tools/ma.py status`: the same, from a terminal
+- `python tools/ma.py check sonnet`: exit code 2 if the agent is at 90% or more
+- `python tools/run_codex.py sol --title "..." --prompt "..." --sandbox read-only`: run a GPT task yourself
+- `python tools/ma.py reset [agent]`: clear usage counts (they also reset at the start of each day)
+
+## Tune the budgets
+Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't tell scripts how close you are to their limits, so these numbers are **estimates**:
+
+- If you hit the real limit before the 90% warning, lower the budget.
+- If you get warnings but still have plenty of real usage left, raise it.
+
+`warn_at` sets the threshold (default `0.9`).
+
+## How usage is counted
+- **Claude agents, including the orchestrator:** the Stop and SubagentStop hooks read the transcripts Claude Code writes and add up each message's real token counts, grouped by the model that ran. Background subagents are counted once they finish.
+- **GPT agents:** `run_codex.py` reads `turn.completed.usage` from `codex exec --json`.
+- **Cached input** counts at 10%.
+
+Data is kept in `state/` (not committed): `usage.json`, `tasks.json`, `alerts.log`, and GPT output in `out/`.
+
+## Files
+- `agents.json`: agents, roles, budgets
+- `tools/ma.py`: usage tracking, the 90% check, task board
+- `tools/run_codex.py`: runs a GPT task through Codex CLI with the usage check
+- `tools/hooks.py`: Claude Code hooks (block before start, count tokens from transcripts)
+- `.claude/settings.json`: connects the hooks
+- `.claude/commands/agents-status.md`: the `/agents-status` command
+- `CLAUDE.md`: the orchestrator's rules
+
+## Known limits
+- Usage is estimated, and use outside this repo (claude.ai, ChatGPT, other sessions) isn't counted.
+- A subagent that is already running is not stopped. The check happens before each new task starts.
+- Changes in Codex's JSON output can break token counting. If that happens, the tool falls back to estimates.

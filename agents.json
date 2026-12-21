@@ -1,0 +1,59 @@
+{
+  "warn_at": 0.9,
+  "budget_unit": "tokens per day (estimated starting values for Claude Pro + ChatGPT Plus; calibrate against /usage)",
+  "agents": {
+    "opus": {
+      "name": "Claude Opus 5.5",
+      "provider": "claude",
+      "model": "opus",
+      "roles": [
+        "orchestration",
+        "planning",
+        "hard bugs",
+        "final review"
+      ],
+      "daily_budget": 500000
+    },
+    "sonnet": {
+      "name": "Claude Sonnet 5.5",
+      "provider": "claude",
+      "model": "sonnet",
+      "roles": [
+        "main coding",
+        "refactoring"
+      ],
+      "daily_budget": 1500000
+    },
+    "haiku": {
+      "name": "Claude Haiku 5.5",
+      "provider": "claude",
+      "model": "haiku",
+      "roles": [
+        "quick lookups",
+        "summaries",
+        "docs"
+      ],
+      "daily_budget": 3000000
+    },
+    "astra": {
+      "name": "GPT 6.3 Astra",
+      "provider": "codex",
+      "model": "gpt-6.3-astra",
+      "roles": [
+        "tests",
+        "second-opinion review"
+      ],
+      "daily_budget": 500000
+    },
+    "sol": {
+      "name": "GPT 6.2 Sol",
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "roles": [
+        "research write-ups",
+        "backup coder"
+      ],
+      "daily_budget": 750000
+    }
+  }
+}
