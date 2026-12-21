@@ -17,7 +17,23 @@ Start Claude Code in this folder with Opus 5.5 (`claude --model opus`), then jus
 - `python tools/ma.py status`: the same, from a terminal
 - `python tools/ma.py check sonnet`: exit code 2 if the agent is at 90% or more
 - `python tools/run_codex.py sol --title "..." --prompt "..." --sandbox read-only`: run a GPT task yourself
-- `python tools/ma.py reset [agent]`: clear usage counts (they also reset at the start of each day)
+- `python tools/ma.py reset [agent]`: clear usage counts (they also reset automatically every 24 hours at `reset_time`)
+
+## Use it in a new project
+All projects share this folder's tools and one usage counter, so the 90% warning sees your total daily use.
+
+1. Link the project (creates the folder if needed):
+   ```
+   python D:\Multi-agent\tools\init_project.py D:\Projects\my-app
+   ```
+   This adds `CLAUDE.md` (it imports the shared rules), `.claude/settings.json` (the usage hooks), the `/agents-status` command, and runs `git init` if needed. It's safe to run again, and it keeps any existing files and settings.
+2. Fill in the "This project" section of the new `CLAUDE.md`: what the project is, the stack, and how to run tests.
+3. Start working:
+   ```
+   cd D:\Projects\my-app
+   claude --model opus
+   ```
+   Approve the project hooks if Claude Code asks, then describe the work.
 
 ## Tune the budgets
 Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't tell scripts how close you are to their limits, so these numbers are **estimates**:
@@ -25,7 +41,7 @@ Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't 
 - If you hit the real limit before the 90% warning, lower the budget.
 - If you get warnings but still have plenty of real usage left, raise it.
 
-`warn_at` sets the threshold (default `0.9`).
+`warn_at` sets the threshold (default `0.9`). `reset_time` (local `HH:MM`, default `00:00`) is when the counts reset to zero each day. Set it to the time your real limits reset.
 
 ## How usage is counted
 - **Claude agents, including the orchestrator:** the Stop and SubagentStop hooks read the transcripts Claude Code writes and add up each message's real token counts, grouped by the model that ran. Background subagents are counted once they finish.
@@ -38,6 +54,7 @@ Data is kept in `state/` (not committed): `usage.json`, `tasks.json`, `alerts.lo
 - `agents.json`: agents, roles, budgets
 - `tools/ma.py`: usage tracking, the 90% check, task board
 - `tools/run_codex.py`: runs a GPT task through Codex CLI with the usage check
+- `tools/init_project.py`: links a project folder to this setup
 - `tools/hooks.py`: Claude Code hooks (block before start, count tokens from transcripts)
 - `.claude/settings.json`: connects the hooks
 - `.claude/commands/agents-status.md`: the `/agents-status` command

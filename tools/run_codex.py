@@ -9,6 +9,7 @@ Run it in the background to work in parallel with other agents.
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -34,7 +35,7 @@ def main():
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--prompt")
     g.add_argument("--prompt-file")
-    p.add_argument("--cd", default=str(ma.ROOT), help="working dir (use a worktree for code edits)")
+    p.add_argument("--cd", default=os.getcwd(), help="working dir: the project or a worktree (default: current dir)")
     p.add_argument("--sandbox", default="workspace-write",
                    choices=["read-only", "workspace-write"])
     p.add_argument("--effort", help="reasoning effort, e.g. low|medium|high")

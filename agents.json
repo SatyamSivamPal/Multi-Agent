@@ -1,5 +1,6 @@
 {
   "warn_at": 0.9,
+  "reset_time": "00:00",
   "budget_unit": "tokens per day (estimated starting values for Claude Pro + ChatGPT Plus; calibrate against /usage)",
   "agents": {
     "opus": {
@@ -12,7 +13,7 @@
         "hard bugs",
         "final review"
       ],
-      "daily_budget": 500000
+      "daily_budget": 900000
     },
     "sonnet": {
       "name": "Claude Sonnet 5.5",

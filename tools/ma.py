@@ -48,7 +48,16 @@ def _write(path, data):
 
 
 def today():
-    return dt.date.today().isoformat()
+    """The current usage 'day'. It starts at reset_time (local HH:MM) from agents.json, default 00:00.
+
+    Counts reset automatically the first time anything reads them after that time.
+    """
+    try:
+        hh, mm = (int(x) for x in load_config().get("reset_time", "00:00").split(":"))
+    except (ValueError, OSError):
+        hh, mm = 0, 0
+    shifted = dt.datetime.now() - dt.timedelta(hours=hh, minutes=mm)
+    return shifted.date().isoformat()
 
 
 def load_usage():
@@ -106,7 +115,9 @@ def maybe_alert(u, cfg, agent):
     """Fire one alert per agent per day when crossing warn_at. Returns text or None."""
     p = pct(u, cfg, agent)
     a = u["agents"].setdefault(agent, {"tokens": 0})
-    if p >= cfg["warn_at"] and not a.get("alerted"):
+    if p < cfg["warn_at"]:
+        a["alerted"] = False  # e.g. budget was raised: allow a fresh alert later
+    elif not a.get("alerted"):
         a["alerted"] = True
         msg = alert_text(cfg, agent, p)
         STATE.mkdir(exist_ok=True)
