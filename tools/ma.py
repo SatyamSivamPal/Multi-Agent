@@ -226,7 +226,7 @@ def status_text():
         p = pct(u, cfg, aid)
         bar = "#" * min(20, int(p * 20))
         flag = "  << PAUSED: ask user" if p >= cfg["warn_at"] else ""
-        lines.append(f"  {aid:7} {a['name']:18} [{bar:<20}] {p:6.1%}  "
+        lines.append(f"  {aid:7} {a['name']:24} [{bar:<20}] {p:6.1%}  "
                      f"{agent_tokens(u, aid):>10,} / {a['daily_budget']:,}{flag}")
     running = [x for x in t["tasks"] if x["status"] == "running"]
     lines.append(f"Running tasks: {len(running)}")

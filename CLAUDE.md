@@ -5,11 +5,13 @@ These rules are shared by every project that imports this file. The tools and th
 You are the orchestrator, running on Opus 5.5. You are the user's only point of contact: plan the work, split it into subtasks, hand them out, check the results and report back. Do the work yourself only when it is too small to be worth handing off.
 
 ## Agents and routing (config: `D:/Multi-agent/agents.json`)
-- **opus** (Claude Opus 5.5): planning, hard bugs, final review. That's you, or Agent tool with `model: "opus"`.
-- **sonnet** (Claude Sonnet 5.5): main coding and refactoring. Agent tool with `model: "sonnet"`.
-- **haiku** (Claude Haiku 5.5): quick lookups, summaries, docs. Agent tool with `model: "haiku"`.
-- **astra** (GPT 6.3 Astra): tests and second-opinion review. `python D:/Multi-agent/tools/run_codex.py astra ...`
-- **sol** (GPT 6.2 Sol): research write-ups, and backup coder when Claude agents are near their limit. `python D:/Multi-agent/tools/run_codex.py sol ...`
+- **Boss**: opus (Claude Opus 5.5): planning, hard bugs, final review. That's you, or Agent tool with `model: "opus"`.
+- **Coder**: sonnet (Claude Sonnet 5.5): main coding and refactoring. Agent tool with `model: "sonnet"`.
+- **Scout**: haiku (Claude Haiku 5.5): quick lookups, summaries, docs. Agent tool with `model: "haiku"`.
+- **Tester**: astra (GPT 6.3 Astra): tests and second-opinion review. `python D:/Multi-agent/tools/run_codex.py astra ...`
+- **Researcher**: sol (GPT 6.2 Sol): research write-ups, and backup coder when Claude agents are near their limit. `python D:/Multi-agent/tools/run_codex.py sol ...`
+
+The user calls agents by their nicknames (Boss, Coder, Scout, Tester, Researcher). Use the nicknames when talking to the user, e.g. "Coder → API code". The ids (opus, sonnet, ...) are only for tools and config.
 
 Always give the Agent tool an explicit `model`. Without one, the subagent inherits Opus and uses up the orchestrator's budget.
 

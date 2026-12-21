@@ -2,11 +2,11 @@
 
 Claude Code on **Opus 5.5** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
 
-- **Claude Opus 5.5**: planning, hard bugs, final review
-- **Claude Sonnet 5.5**: main coding
-- **Claude Haiku 5.5**: quick lookups, summaries, docs
-- **GPT 6.3 Astra** (Codex CLI): tests, second-opinion review
-- **GPT 6.2 Sol** (Codex CLI): research write-ups, backup coder
+- **Boss** (Claude Opus 5.5): planning, hard bugs, final review
+- **Coder** (Claude Sonnet 5.5): main coding
+- **Scout** (Claude Haiku 5.5): quick lookups, summaries, docs
+- **Tester** (GPT 6.3 Astra, Codex CLI): tests, second-opinion review
+- **Researcher** (GPT 6.2 Sol, Codex CLI): research write-ups, backup coder
 
 When an agent reaches **90% of its daily budget**, you get a Windows notification and a message in the chat. That agent's new tasks are blocked, and the orchestrator asks you before moving its work to another agent.
 
@@ -36,7 +36,7 @@ All projects share this folder's tools and one usage counter, so the 90% warning
    Approve the project hooks if Claude Code asks, then describe the work.
 
 ## Tune the budgets
-Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't tell scripts how close you are to their limits, so these numbers are **estimates**:
+Nicknames are set by `nickname` and `name` in `agents.json`, and are used in status, warnings and reports. Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't tell scripts how close you are to their limits, so these numbers are **estimates**:
 
 - If you hit the real limit before the 90% warning, lower the budget.
 - If you get warnings but still have plenty of real usage left, raise it.
