@@ -9,8 +9,7 @@
       "provider": "claude",
       "model": "opus",
       "roles": [
-        "orchestration",
-        "planning",
+        "architecture and design",
         "hard bugs",
         "final review"
       ],
@@ -22,6 +21,7 @@
       "provider": "claude",
       "model": "sonnet",
       "roles": [
+        "orchestration",
         "main coding",
         "refactoring"
       ],
@@ -46,7 +46,9 @@
       "model": "gpt-6.3-astra",
       "roles": [
         "tests",
-        "second-opinion review"
+        "second-opinion review (code and designs)",
+        "data analysis and math",
+        "backup coder"
       ],
       "daily_budget": 500000
     },
@@ -56,6 +58,7 @@
       "provider": "codex",
       "model": "gpt-6.2-sol",
       "roles": [
+        "web research",
         "research write-ups",
         "backup coder"
       ],

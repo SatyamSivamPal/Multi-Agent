@@ -1,17 +1,17 @@
 # Multi-agent setup
 
-Claude Code on **Opus 5.5** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
+Claude Code on **Sonnet 5.5** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
 
-- **Boss** (Claude Opus 5.5): planning, hard bugs, final review
+- **Boss** (Claude Opus 5.5): architecture and design decisions, hard bugs, final review
 - **Coder** (Claude Sonnet 5.5): main coding
 - **Scout** (Claude Haiku 5.5): quick lookups, summaries, docs
-- **Tester** (GPT 6.3 Astra, Codex CLI): tests, second-opinion review
-- **Researcher** (GPT 6.2 Sol, Codex CLI): research write-ups, backup coder
+- **Tester** (GPT 6.3 Astra, Codex CLI): tests, second-opinion review of code and designs, data analysis and math, backup coder
+- **Researcher** (GPT 6.2 Sol, Codex CLI): web research, research write-ups, backup coder
 
 When an agent reaches **90% of its daily budget**, you get a Windows notification and a message in the chat. That agent's new tasks are blocked, and the orchestrator asks you before moving its work to another agent.
 
 ## Use it
-Start Claude Code in this folder with Opus 5.5 (`claude --model opus`), then just describe the work. The rules the orchestrator follows are in `CLAUDE.md`.
+Start Claude Code in this folder with Sonnet 5.5 (`claude --model sonnet`), then just describe the work. The rules the orchestrator follows are in `CLAUDE.md`.
 
 - `/agents-status`: each agent's usage and the running tasks
 - `python tools/ma.py status`: the same, from a terminal
@@ -31,7 +31,7 @@ All projects share this folder's tools and one usage counter, so the 90% warning
 3. Start working:
    ```
    cd D:\Projects\my-app
-   claude --model opus
+   claude --model sonnet
    ```
    Approve the project hooks if Claude Code asks, then describe the work.
 
