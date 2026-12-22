@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "pass_score": 8.0,
+  "scale": "1-5 per scored eval; total = sum(score/5 * weight) / sum(weights of applicable evals) * 10",
+  "gates": [
+    {
+      "id": "tests-pass",
+      "name": "Tests pass",
+      "checks": "The full test suite passes, and the new or changed code has tests.",
+      "evidence": "Verifier step 3 and the test command output."
+    },
+    {
+      "id": "verifier-pass",
+      "name": "Verifier passes",
+      "checks": "The verify agent's verdict is PASS: no critical or major findings.",
+      "evidence": "The verifier report's VERDICT line."
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "checks": "No injection (SQL, shell, path traversal), no secrets in code, all external input validated, access checks where the spec requires them.",
+      "evidence": "Verifier step 7 and a read of input-handling code."
+    },
+    {
+      "id": "no-repeat-errors",
+      "name": "No repeated mistakes",
+      "checks": "None of the lessons in the global error memory appear again.",
+      "evidence": "Verifier step 10 and `python tools/lessons.py find` for this task."
+    },
+    {
+      "id": "format-validity",
+      "name": "Format validity",
+      "checks": "Every output is in a valid, required format: code compiles or parses, config and data files parse (JSON, YAML, etc.), API responses match the specified shape, files are where the task asked.",
+      "evidence": "Parse or compile each output; compare response shapes to the spec."
+    }
+  ],
+  "scored": [
+    {
+      "id": "correctness",
+      "name": "Correctness",
+      "weight": 3,
+      "checks": "What was built gives the right results: outputs, calculations and behaviour are right for normal and edge inputs.",
+      "rubric": "5 = right in every case tried; 3 = right on the main path, wrong on some edges; 1 = wrong on the main path."
+    },
+    {
+      "id": "requirements-coverage",
+      "name": "Requirements coverage",
+      "weight": 3,
+      "checks": "Every requirement in the task is implemented; nothing is missing or half done.",
+      "rubric": "5 = all done; 3 = most done, a few missing or partial; 1 = major requirements missing."
+    },
+    {
+      "id": "instruction-following",
+      "name": "Instruction following",
+      "weight": 3,
+      "checks": "Every constraint in the task was obeyed: language, libraries allowed or banned, file locations, naming, interfaces, limits, and anything the task said not to do.",
+      "rubric": "5 = every constraint obeyed; 3 = one minor constraint missed; 1 = an explicit constraint broken."
+    },
+    {
+      "id": "test-quality",
+      "name": "Test quality",
+      "weight": 3,
+      "checks": "Tests cover the new code including edge and error cases, not just the happy path, and would catch a regression.",
+      "rubric": "5 = edges and errors covered; 3 = happy path plus a few edges; 1 = little or no meaningful testing."
+    },
+    {
+      "id": "error-handling",
+      "name": "Error handling",
+      "weight": 2,
+      "checks": "Failures give clear errors with the right status or exit code; no crashes; no stack traces or internals leaked to users.",
+      "rubric": "5 = every error path clean; 3 = some unclear errors or a leak on a rare path; 1 = crashes or leaks on common errors."
+    },
+    {
+      "id": "code-quality",
+      "name": "Code quality",
+      "weight": 2,
+      "checks": "Readable, follows the project's existing conventions, sensible structure, no duplication or dead code.",
+      "rubric": "5 = clean and consistent; 3 = works but messy in places; 1 = hard to read or maintain."
+    },
+    {
+      "id": "backward-compatibility",
+      "name": "Backward compatibility",
+      "weight": 2,
+      "applies_when": "The change touches an existing public API, CLI, file format or database schema.",
+      "checks": "Existing callers, data and integrations keep working, or the break was asked for and documented.",
+      "rubric": "5 = nothing breaks; 3 = a small undocumented break; 1 = existing users break."
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility",
+      "weight": 2,
+      "applies_when": "The change includes a user interface.",
+      "checks": "Keyboard use, labels and alt text, contrast, semantic markup, screen-reader friendly.",
+      "rubric": "5 = fully accessible; 3 = gaps on secondary screens; 1 = main flows unusable without a mouse or sight."
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "weight": 1,
+      "checks": "No obvious waste: unbounded loops or memory, repeated queries (N+1), blocking work on hot paths.",
+      "rubric": "5 = no waste found; 3 = minor inefficiency; 1 = will clearly not scale or is slow now."
+    },
+    {
+      "id": "docs",
+      "name": "Docs",
+      "weight": 1,
+      "checks": "README, usage notes and comments match the change.",
+      "rubric": "5 = up to date; 3 = partly updated; 1 = docs now wrong or missing."
+    },
+    {
+      "id": "logging",
+      "name": "Logging and monitoring",
+      "weight": 1,
+      "applies_when": "The code is a service, worker or long-running process.",
+      "checks": "Important events and errors are logged with useful context; no secrets in logs; noise kept low.",
+      "rubric": "5 = useful, clean logs; 3 = some gaps or noise; 1 = failures are silent."
+    },
+    {
+      "id": "dependency-hygiene",
+      "name": "Dependency hygiene",
+      "weight": 1,
+      "applies_when": "The change adds or changes dependencies.",
+      "checks": "Versions pinned, no unused or duplicate packages, licenses compatible, nothing pulled in for a trivial need.",
+      "rubric": "5 = clean; 3 = a loose pin or an unneeded package; 1 = risky or unpinned dependencies."
+    }
+  ]
+}

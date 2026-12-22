@@ -46,10 +46,10 @@
       "provider": "codex",
       "model": "gpt-6.3-astra",
       "roles": [
+        "verifier (end-to-end code verification)",
         "tests",
         "second-opinion review (code and designs)",
-        "data analysis and math",
-        "backup coder"
+        "data analysis and math"
       ],
       "daily_budget": 500000
     },
@@ -71,7 +71,7 @@
       "provider": "claude",
       "model": "fable",
       "roles": [
-        "verifier trial"
+        "backup verifier"
       ],
       "daily_budget": 600000
     }
