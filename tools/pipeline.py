@@ -161,6 +161,8 @@ def set_part(task, coder, status):
         raise PipelineError(f"{task}: no part assigned to '{coder}'")
     for p in hits:
         p["status"] = status
+    if status == "running":
+        t["stage"] = "CODE"
     _save(data)
     if status == "running":
         _emit("CODE", task, f"{coder} started - {hits[0]['name']}")

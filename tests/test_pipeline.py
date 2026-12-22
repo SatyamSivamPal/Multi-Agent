@@ -60,6 +60,14 @@ class PipelineTests(StateTestCase):
         self.assertEqual(out.strip(), "t  VERIFY  retries 0/2  parts: coder-1 done, coder-2 running")
         self.assertEqual(run("part", "t", "coder-1", "bogus")[0], 1)
 
+    def test_running_part_moves_stage_to_code(self):
+        run("start", "t", "--parts", "a")
+        run("part", "t", "coder-1", "running")
+        self.assertEqual(pipeline._load()["tasks"]["t"]["stage"], "CODE")
+        run("log", "MERGE", "t", "merged")
+        run("part", "t", "coder-1", "done")
+        self.assertEqual(pipeline._load()["tasks"]["t"]["stage"], "MERGE")
+
     def test_show_all_hides_finished(self):
         run("start", "a", "--parts", "x")
         run("start", "b", "--parts", "y")
