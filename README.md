@@ -1,9 +1,9 @@
 # Multi-agent setup
 
-Claude Code on **Sonnet 5.5** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
+Claude Code on **Sonnet 5.6** acts as the orchestrator, the one agent you talk to. It splits your requests into subtasks and runs them in parallel on five agents:
 
-- **Boss** (Claude Opus 5.5): architecture and design decisions, hard bugs, final review
-- **Coder** (Claude Sonnet 5.5): main coding
+- **Boss** (Claude Opus 5.6): architecture and design decisions, hard bugs, final review
+- **Coder** (Claude Sonnet 5.6): main coding
 - **Scout** (Claude Haiku 5.5): quick lookups, summaries, docs
 - **Tester** (GPT 6.3 Astra, Codex CLI): tests, second-opinion review of code and designs, data analysis and math, backup coder
 - **Researcher** (GPT 6.2 Sol, Codex CLI): web research, research write-ups, backup coder
@@ -11,7 +11,7 @@ Claude Code on **Sonnet 5.5** acts as the orchestrator, the one agent you talk t
 When an agent reaches **90% of its daily budget**, you get a Windows notification and a message in the chat. That agent's new tasks are blocked, and the orchestrator asks you before moving its work to another agent.
 
 ## Use it
-Start Claude Code in this folder with Sonnet 5.5 (`claude --model sonnet`), then just describe the work. The rules the orchestrator follows are in `CLAUDE.md`.
+Start Claude Code in this folder with Sonnet 5.6 (`claude --model sonnet`), then just describe the work. The rules the orchestrator follows are in `CLAUDE.md`.
 
 - `/agents-status`: each agent's usage and the running tasks
 - `python tools/ma.py status`: the same, from a terminal

@@ -49,17 +49,28 @@ def write_claude_md(proj):
     return "CLAUDE.md: created (fill in the 'This project' section)"
 
 
+# pin the model aliases so "sonnet"/"opus" (orchestrator and Agent-tool subagents) run these versions
+MODEL_PINS = {
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-6",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-6",
+}
+
+
 def write_settings(proj):
     f = proj / ".claude" / "settings.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     data = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    data.setdefault("model", "sonnet")  # the orchestrator runs on Sonnet
+    env = data.setdefault("env", {})
+    for k, v in MODEL_PINS.items():
+        env.setdefault(k, v)
     hooks = data.setdefault("hooks", {})
     for event, entry in WANTED.items():
         lst = hooks.setdefault(event, [])
         if not any(HOOKS in h.get("command", "") for e in lst for h in e.get("hooks", [])):
             lst.append(entry)
     f.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return ".claude/settings.json: usage hooks set"
+    return ".claude/settings.json: usage hooks and model pins set"
 
 
 def write_command(proj):
@@ -89,7 +100,7 @@ def main():
     if not a.no_git and not (proj / ".git").exists():
         subprocess.run(["git", "init", "-q", "-b", "main", str(proj)], check=False)
         print("git: initialized (branch main)")
-    print(f"\nReady. Next:\n  cd \"{proj}\"\n  claude --model opus")
+    print(f"\nReady. Next:\n  cd \"{proj}\"\n  claude --model sonnet")
 
 
 if __name__ == "__main__":

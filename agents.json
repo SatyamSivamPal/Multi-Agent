@@ -6,7 +6,7 @@
   "agents": {
     "opus": {
       "nickname": "Boss",
-      "name": "Boss (Opus 5.5)",
+      "name": "Boss (Opus 5.6)",
       "provider": "claude",
       "model": "opus",
       "roles": [
@@ -18,7 +18,7 @@
     },
     "sonnet": {
       "nickname": "Coder",
-      "name": "Coder (Sonnet 5.5)",
+      "name": "Coder (Sonnet 5.6)",
       "provider": "claude",
       "model": "sonnet",
       "roles": [
