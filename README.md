@@ -22,18 +22,15 @@ Start Claude Code in this folder with Sonnet 5.6 (`claude --model sonnet`), then
 ## Use it in a new project
 All projects share this folder's tools and one usage counter, so the 90% warning sees your total daily use.
 
-1. Link the project (creates the folder if needed):
+1. In the new project folder, run the setup file:
    ```
-   python D:\Projects\Multi-agent\tools\init_project.py D:\Projects\my-app
+   D:\Projects\Multi-agent\setup.bat
    ```
-   This adds `CLAUDE.md` (it imports the shared rules), `.claude/settings.json` (the usage hooks), the `/agents-status` command, and runs `git init` if needed. It's safe to run again, and it keeps any existing files and settings.
-2. Fill in the "This project" section of the new `CLAUDE.md`: what the project is, the stack, and how to run tests.
-3. Start working:
-   ```
-   cd D:\Projects\my-app
-   claude --model sonnet
-   ```
-   Approve the project hooks if Claude Code asks, then describe the work.
+   You can also pass the folder: `D:\Projects\Multi-agent\setup.bat D:\Projects\my-app`. It links the shared rules, pins the models, adds the hooks and commands, creates `docs/requirements.md`, asks which extra evals you want, and makes the first git commit. It's safe to run again, and it keeps existing files and settings.
+2. Fill in `docs/requirements.md` and the "This project" section of `CLAUDE.md`.
+3. Run `claude` in that folder, approve the hooks and the import if asked, then type: `Read docs/requirements.md and build it using the coding pipeline`.
+
+The verifier, judge and base evals stay in this folder and work in every linked project. To add evals later, type `/add-eval <what to check>` in Claude Code, or run `python D:\Projects\Multi-agent\tools\add_evals.py` in the project folder.
 
 ## Tune the budgets
 Nicknames are set by `nickname` and `name` in `agents.json`, and are used in status, warnings and reports. Edit `daily_budget` (tokens per day) in `agents.json`. Your subscriptions don't tell scripts how close you are to their limits, so these numbers are **estimates**:
@@ -54,7 +51,8 @@ Data is kept in `state/` (not committed): `usage.json`, `tasks.json`, `alerts.lo
 - `agents.json`: agents, roles, budgets
 - `tools/ma.py`: usage tracking, the 90% check, task board
 - `tools/run_codex.py`: runs a GPT task through Codex CLI with the usage check
-- `tools/init_project.py`: links a project folder to this setup
+- `setup.bat`, `tools/init_project.py`: set up a project folder
+- `tools/add_evals.py`, `evals/presets.json`: extra evals for one project
 - `tools/hooks.py`: Claude Code hooks (block before start, count tokens from transcripts)
 - `.claude/settings.json`: connects the hooks
 - `.claude/commands/agents-status.md`: the `/agents-status` command

@@ -1,0 +1,15 @@
+{
+  "gates": [
+    {"id": "data-privacy", "name": "Data privacy", "for": "apps that store personal data", "checks": "Personal data is never logged, leaked in errors or sent to third parties unless the spec says so, and a user can only reach their own data."},
+    {"id": "payment-safety", "name": "Payment safety", "for": "apps that take payments", "checks": "Amounts are computed on the server without floats, webhooks are verified, retries never charge twice, and card data is never stored or logged."},
+    {"id": "db-migrations", "name": "Database migrations", "for": "apps with a database schema", "checks": "Migrations apply cleanly to an empty and an existing database, roll back, and lose no data."}
+  ],
+  "scored": [
+    {"id": "api-speed", "name": "API speed", "weight": 2, "for": "web APIs and backends", "checks": "Common endpoints respond quickly when measured locally with realistic data.", "rubric": "5 = p95 under 200 ms; 3 = under 500 ms; 1 = over 1 s."},
+    {"id": "mobile-friendly", "name": "Mobile friendly", "weight": 2, "for": "websites and web apps", "checks": "Main screens work at phone, tablet and desktop widths with no sideways scrolling or overlapping content.", "rubric": "5 = all main screens work at every width; 3 = problems on secondary screens; 1 = main screens break on a phone."},
+    {"id": "ui-quality", "name": "UI quality", "weight": 2, "for": "anything with a user interface", "checks": "Consistent spacing, type and colors; loading, empty and error states exist; actions give feedback.", "rubric": "5 = polished with every state covered; 3 = usable with missing states; 1 = confusing or visibly broken."},
+    {"id": "seo", "name": "SEO", "weight": 1, "applies_when": "The change adds or edits public web pages.", "for": "public websites", "checks": "Unique titles and descriptions, one h1, crawlable content, sitemap and clean URLs.", "rubric": "5 = all present; 3 = some missing; 1 = pages cannot be indexed."},
+    {"id": "scalability", "name": "Scalability", "weight": 2, "for": "services expecting many users", "checks": "Lists are paginated, queries indexed, no per-process state that breaks with several instances, rate limits where abuse is likely.", "rubric": "5 = ready for growth; 3 = one clear bottleneck; 1 = fails under modest load."},
+    {"id": "ai-output-quality", "name": "AI output quality", "weight": 3, "applies_when": "The change calls an AI model.", "for": "apps that use an AI model", "checks": "Answers are grounded and on task for sample inputs, and bad output, refusals, timeouts and prompt injection are handled.", "rubric": "5 = good on every sample with failures handled; 3 = mostly good, some failures unhandled; 1 = unreliable or unsafe."}
+  ]
+}
