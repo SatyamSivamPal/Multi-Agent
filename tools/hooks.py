@@ -3,7 +3,7 @@
 
   python tools/hooks.py pre        # PreToolUse on Agent: block a subagent whose model is at/over warn_at
   python tools/hooks.py substop    # SubagentStop: read subagent transcripts and record their tokens
-  python tools/hooks.py stop       # Stop: record the orchestrator's own (Opus) tokens + any subagents
+  python tools/hooks.py stop       # Stop: record the orchestrator's own tokens + any subagents
 
 Token counts come from the transcripts Claude Code writes (exact per-message usage),
 so background subagents are counted correctly once they finish.
@@ -16,15 +16,34 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ma  # noqa: E402
 
-ORCHESTRATOR = "opus"  # the main session runs on Opus 5.5
+ORCHESTRATOR = "sonnet"  # last-resort default when the session model is unknown
 CACHE_READ_WEIGHT = 0.1
 
 
-def subagent_agent(tool_input):
+def session_agent(transcript_path):
+    """Agent of the main session: model of the most recent assistant message in its transcript."""
+    try:
+        with open(transcript_path, encoding="utf-8") as f:
+            lines = f.readlines()
+    except (OSError, TypeError):
+        return ORCHESTRATOR
+    for line in reversed(lines):
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if e.get("type") == "assistant" and not e.get("isSidechain"):
+            agent = ma.model_to_agent((e.get("message") or {}).get("model"))
+            if agent:
+                return agent
+    return ORCHESTRATOR
+
+
+def subagent_agent(tool_input, transcript_path=None):
     model = (tool_input.get("model") or "").lower()
     if tool_input.get("subagent_type") == "fork" or not model:
-        return ORCHESTRATOR  # forks and agents without a model override inherit the main model
-    return ma.CLAUDE_MODEL_TO_AGENT.get(model, ORCHESTRATOR)
+        return session_agent(transcript_path)  # inherits the main session's model
+    return ma.CLAUDE_MODEL_TO_AGENT.get(model) or ma.model_to_agent(model) or session_agent(transcript_path)
 
 
 def transcript_usage(path, skip_sidechain=False):
@@ -74,7 +93,7 @@ def warn(alerts):
 
 
 def pre(data):
-    agent = subagent_agent(data.get("tool_input") or {})
+    agent = subagent_agent(data.get("tool_input") or {}, data.get("transcript_path"))
     ok, pc = ma.check(agent)
     if ok:
         return

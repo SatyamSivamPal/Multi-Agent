@@ -20,13 +20,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "agents.json"
-STATE = ROOT / "state"
+STATE = Path(os.environ.get("MA_STATE_DIR") or ROOT / "state")
 USAGE = STATE / "usage.json"
 TASKS = STATE / "tasks.json"
 ALERTS = STATE / "alerts.log"
 
 # Claude Code model aliases -> agent id
-CLAUDE_MODEL_TO_AGENT = {"opus": "opus", "sonnet": "sonnet", "haiku": "haiku", "fable": "opus"}
+CLAUDE_MODEL_TO_AGENT = {"opus": "opus", "sonnet": "sonnet", "haiku": "haiku", "fable": "fable"}
 
 
 def load_config():
@@ -167,7 +167,7 @@ def set_subagents(totals):
 
 def model_to_agent(model_id):
     m = (model_id or "").lower()
-    for key in ("haiku", "sonnet", "opus"):
+    for key in ("haiku", "sonnet", "opus", "fable"):
         if key in m:
             return key
     return None

@@ -1,5 +1,6 @@
 {
   "warn_at": 0.9,
+  "max_retries": 2,
   "reset_time": "00:00",
   "budget_unit": "tokens per day (estimated starting values for Claude Pro + ChatGPT Plus; calibrate against /usage)",
   "agents": {
@@ -63,6 +64,16 @@
         "backup coder"
       ],
       "daily_budget": 750000
+    },
+    "fable": {
+      "nickname": "Fable",
+      "name": "Fable (Claude Fable 5.2)",
+      "provider": "claude",
+      "model": "fable",
+      "roles": [
+        "verifier trial"
+      ],
+      "daily_budget": 600000
     }
   }
 }
