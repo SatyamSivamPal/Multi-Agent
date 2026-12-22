@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import time
 import subprocess
 import sys
 from pathlib import Path
@@ -40,11 +41,22 @@ def _read(path, default):
         return default
 
 
+def safe_replace(src, dst, tries=10):
+    """os.replace that retries briefly: on Windows, antivirus or indexing can lock the file for a moment."""
+    for i in range(tries):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.05 * (i + 1))
+
+
 def _write(path, data):
     STATE.mkdir(exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    os.replace(tmp, path)
+    safe_replace(tmp, path)
 
 
 def today():

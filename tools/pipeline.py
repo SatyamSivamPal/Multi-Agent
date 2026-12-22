@@ -17,6 +17,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ma  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ("PLAN", "CODE", "MERGE", "VERIFY", "JUDGE", "RETRY", "LESSON", "DONE", "FAIL")
@@ -65,7 +67,7 @@ def _save(data):
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "pipeline.json.tmp"
     tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    os.replace(tmp, d / "pipeline.json")
+    ma.safe_replace(tmp, d / "pipeline.json")
 
 
 def _ascii(text):

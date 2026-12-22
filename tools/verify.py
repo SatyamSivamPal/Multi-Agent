@@ -65,7 +65,8 @@ def build_prompt(project, task, spec, parts=None, tags=None, ports=DEFAULT_PORTS
 def parse_report(text):
     m = _VERDICT.search(text or "")
     counts = {"critical": 0, "major": 0, "minor": 0}
-    for sev in _FINDING.findall(text or ""):
+    findings = re.split(r"(?m)^\s*(?:SUSPECTED|CHECKS):", text or "")[0]  # count only the FINDINGS section
+    for sev in _FINDING.findall(findings):
         counts[sev.lower()] += 1
     if not m:
         return {"verdict": "FAIL", "unreadable": True, **counts}

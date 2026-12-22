@@ -6,12 +6,13 @@ You are the orchestrator, running on Sonnet 5.5 (start sessions with `claude --m
 
 ## Agents and routing (config: `D:/Projects/Multi-agent/agents.json`)
 - **Boss**: opus (Claude Opus 5.5): architecture and design decisions, hard bugs, final review of important work. Agent tool with `model: "opus"`. Call it only where its judgment matters, not for routine work: its budget is the smallest of the Claude agents.
-- **Coder**: sonnet (Claude Sonnet 5.5): main coding and refactoring. Agent tool with `model: "sonnet"`.
+- **Coder**: sonnet (Claude Sonnet 5.5): main coding and refactoring. Agent tool with `model: "sonnet"`. In the pipeline it runs as three workers, Coder-1, Coder-2 and Coder-3.
 - **Scout**: haiku (Claude Haiku 5.5): quick lookups, summaries, docs. Agent tool with `model: "haiku"`.
-- **Tester**: astra (GPT 6.3 Astra): writing and running tests, second-opinion review of code and of Boss's designs, data analysis and math, and backup coder. `python D:/Projects/Multi-agent/tools/run_codex.py astra ...`. Its budget is small (500k a day): use it for checking and for data or math work, not routine coding.
+- **Tester**: astra (GPT 6.3 Astra): the **verify agent** in the pipeline (`tools/verify.py`), plus writing tests, second-opinion review of code and of Boss's designs, and data analysis and math. Its budget is small (500k a day, about 55k per verification): keep it for verifying and checking, not coding.
+- **Judge**: Boss (opus) running `prompt/judge.md`: scores verified work against the evals. See the pipeline below.
 - **Researcher**: sol (GPT 6.2 Sol): web research, research write-ups (options, pros and cons, pricing and limits), and backup coder when Claude agents are near their limit. `python D:/Projects/Multi-agent/tools/run_codex.py sol ...`. Send web research here, not to Boss.
 
-The user calls agents by their nicknames (Boss, Coder, Scout, Tester, Researcher). Use the nicknames when talking to the user, e.g. "Coder → API code". The ids (opus, sonnet, ...) are only for tools and config.
+The user calls agents by their nicknames (Boss, Coder, Scout, Tester, Researcher, plus Verifier for Tester's verify role and Judge for Boss's judging role). Use the nicknames when talking to the user, e.g. "Coder → API code". The ids (opus, sonnet, ...) are only for tools and config.
 
 Always give the Agent tool an explicit `model`. Without one, the subagent inherits the session's model.
 
@@ -20,6 +21,18 @@ Always give the Agent tool an explicit `model`. Without one, the subagent inheri
 2. Boss designs the architecture from that research.
 3. Tester reviews the design and lists risks and weak spots.
 4. You combine the results and report to the user.
+
+## Coding pipeline: 3 coders → verify → judge
+Use it for every coding task big enough to split. Do small fixes yourself or with one Coder. Every stage logs one line; never print your own banners or progress decorations.
+
+1. **Plan.** Write the spec to `D:/Projects/Multi-agent/state/prompts/<task>-spec.md`: the goal, every constraint, and the interfaces between parts. Split the work into 3 parts that can be built in parallel. Note the base commit. Run `python D:/Projects/Multi-agent/tools/pipeline.py start <task> --parts "<part 1>,<part 2>,<part 3>"`. Get lessons with `python D:/Projects/Multi-agent/tools/lessons.py find --text "<key words>"`.
+2. **Code.** Start Coder-1, Coder-2 and Coder-3 in one message: Agent tool, `model: "sonnet"`, `isolation: "worktree"`, `run_in_background: true`. Each prompt has the spec path, its own part, the interfaces it must match, the lessons block, and "commit on your branch, run the tests, report the branch and what you built". Mark each with `python D:/Projects/Multi-agent/tools/pipeline.py part <task> coder-N running`, then `done` or `failed`.
+3. **Merge.** Merge the three branches into one task branch, fix conflicts, run the tests, then `python D:/Projects/Multi-agent/tools/pipeline.py log MERGE <task> "3 parts merged - tests pass"`.
+4. **Verify.** `python D:/Projects/Multi-agent/tools/verify.py --project <dir> --task <task> --spec <spec> --parts "coder-1:<part>,coder-2:<part>,coder-3:<part>"` (Bash, background). Exit codes: 0 pass, 1 fail, 3 Tester over budget (follow the usage rule). The report is in `state/verify/`.
+   - On **fail**: skip the judge. Turn each critical or major finding into feedback for the coder named in its `part`, save each one with `python D:/Projects/Multi-agent/tools/lessons.py add --task <task> --project <name> --agent coder-N --error ... --cause ... --fix ...`, then go to step 6.
+5. **Judge.** Agent tool, `model: "opus"`, prompt: "Read D:/Projects/Multi-agent/prompt/judge.md and follow it exactly", plus the project folder, spec path, base commit, parts, the verifier report path, the attempt number, and the verdict path `D:/Projects/Multi-agent/state/judge/<task>-<attempt>.json`. Then run `python D:/Projects/Multi-agent/tools/evals.py score <verdict> --project <dir> --task <task>` yourself (this logs the official JUDGE line). Exit 0 = pass → `pipeline.py log DONE`. Exit 1 = fail → save every entry in the verdict's `lessons` with `lessons.py add`, then step 6.
+6. **Retry.** `python D:/Projects/Multi-agent/tools/pipeline.py log RETRY <task> "<n>/2 - coder-N - <what to fix>"`. Send the feedback only to the coders whose parts failed (SendMessage to the same agent if it is still addressable, otherwise a new Coder with the feedback and its branch), then repeat from step 3. If the RETRY command exits 4, retries are used up: log `FAIL`, stop, and ask the user what to do.
+7. **Report.** Tell the user the result in a few lines: pass/fail, the score, the branch, and any lessons saved. `python D:/Projects/Multi-agent/tools/pipeline.py show <task>` gives the status line.
 
 ## Working in parallel
 - Split the work into subtasks and note which ones depend on which. Start every independent subtask in the same message.

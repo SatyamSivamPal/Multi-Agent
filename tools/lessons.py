@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
+import ma  # noqa: E402
 
 
 def store():
@@ -42,7 +43,7 @@ def _save(items):
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8")
-    os.replace(tmp, p)
+    ma.safe_replace(tmp, p)
 
 
 def norm(text):
