@@ -44,6 +44,28 @@ class SetupTests(StateTestCase):
         self.assertEqual(self.setup_project("--evals", "api-speed", "--no-git").returncode, 0)
         self.assertEqual(files, {f: f.read_bytes() for f in self.proj.rglob("*") if f.is_file()})
 
+    def test_new_project_gets_neutral_structure(self):
+        r = self.setup_project("--no-evals", "--no-git")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for f in ("README.md", "docs/requirements.md", "docs/notes/README.md", "docs/architecture.md",
+                  "context/progress.md", "src/.gitkeep", "tests/.gitkeep", "scripts/.gitkeep"):
+            self.assertTrue((self.proj / f).is_file(), f)
+        self.assertIn("# my app", (self.proj / "README.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.proj / "package.json").exists())
+        self.assertIn("context/prompts.md", (self.proj / ".gitignore").read_text(encoding="utf-8").splitlines())
+        hooks = json.loads((self.proj / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+        self.assertIn("UserPromptSubmit", hooks)
+        self.assertIn("SessionStart", hooks)
+
+    def test_existing_project_keeps_its_layout(self):
+        self.proj.mkdir()
+        (self.proj / "pom.xml").write_text("<project/>", encoding="utf-8")
+        self.assertEqual(self.setup_project("--no-evals", "--no-git").returncode, 0)
+        self.assertTrue((self.proj / "context" / "progress.md").is_file())
+        for x in ("src", "tests", "scripts", "README.md", ".editorconfig"):
+            self.assertFalse((self.proj / x).exists(), x)
+        self.assertNotIn("build/", (self.proj / ".gitignore").read_text(encoding="utf-8").splitlines())
+
     def test_unknown_eval_creates_nothing(self):
         self.assertNotEqual(self.setup_project("--evals", "nope").returncode, 0)
         self.assertFalse(self.proj.exists())

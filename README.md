@@ -22,13 +22,31 @@ Start Claude Code in this folder with Sonnet 5.6 (`claude --model sonnet`), then
 ## Use it in a new project
 All projects share this folder's tools and one usage counter, so the 90% warning sees your total daily use.
 
-1. In the new project folder, run the setup file:
+1. Open a terminal in the new project folder and type:
    ```
-   D:\Projects\Multi-agent\setup.bat
+   setup claude
    ```
-   You can also pass the folder: `D:\Projects\Multi-agent\setup.bat D:\Projects\my-app`. It links the shared rules, pins the models, adds the hooks and commands, creates `docs/requirements.md`, asks which extra evals you want, and makes the first git commit. It's safe to run again, and it keeps existing files and settings.
-2. Fill in `docs/requirements.md` and the "This project" section of `CLAUDE.md`.
-3. Run `claude` in that folder, approve the hooks and the import if asked, then type: `Read docs/requirements.md and build it using the coding pipeline`.
+   You can also pass the folder: `setup claude D:\Projects\my-app`. The command is a small launcher, `%USERPROFILE%\.local\bin\setup.bat`, that calls this folder's `setup.bat`. If it is missing (a new computer, say), run `D:\Projects\Multi-agent\setup.bat` directly. It links the shared rules, pins the models, adds the hooks and commands, creates the folder structure below, asks which extra evals you want, and makes the first git commit. It's safe to run again, and it keeps existing files and settings.
+2. Explain your project in `docs/requirements.md`. Rough thoughts, sketches and links go in `docs/notes/`.
+3. Run `claude` in that folder, answer **yes** when it asks to trust the folder and allow the external `CLAUDE.md` import (without it, the orchestrator's rules are not loaded), then type: `Read docs/requirements.md and build it using the coding pipeline`.
+
+### What setup creates
+```
+my-app/
+  README.md              what the project is and how to run it
+  CLAUDE.md              rules for Claude in this project
+  docs/
+    requirements.md      you explain the project here
+    notes/               your rough thoughts, sketches, links
+    architecture.md      how it is built and why (Claude fills it in)
+  context/
+    progress.md          where things stand, kept up to date by Claude
+    prompts.md           every prompt you type, logged automatically (not committed)
+  src/  tests/  scripts/ empty until the kind of project is known
+```
+The layout is the same for a Java, Python or web project. Claude sets up the stack's own layout inside it once your requirements name one. If the folder already has code in it, setup only adds `docs/` and `context/`. To change what new projects get, edit `templates/project/`.
+
+**Memory between sessions:** each new session starts with `progress.md` and your last 10 prompts already loaded. `prompts.md` stays out of git because prompts can contain passwords or private details.
 
 The verifier, judge and base evals stay in this folder and work in every linked project. To add evals later, type `/add-eval <what to check>` in Claude Code, or run `python D:\Projects\Multi-agent\tools\add_evals.py` in the project folder.
 
@@ -52,8 +70,9 @@ Data is kept in `state/` (not committed): `usage.json`, `tasks.json`, `alerts.lo
 - `tools/ma.py`: usage tracking, the 90% check, task board
 - `tools/run_codex.py`: runs a GPT task through Codex CLI with the usage check
 - `setup.bat`, `tools/init_project.py`: set up a project folder
+- `templates/project/`: the folder structure new projects start with
 - `tools/add_evals.py`, `evals/presets.json`: extra evals for one project
-- `tools/hooks.py`: Claude Code hooks (block before start, count tokens from transcripts)
+- `tools/hooks.py`: Claude Code hooks (block before start, count tokens from transcripts, log prompts, load past context)
 - `.claude/settings.json`: connects the hooks
 - `.claude/commands/agents-status.md`: the `/agents-status` command
 - `CLAUDE.md`: the orchestrator's rules

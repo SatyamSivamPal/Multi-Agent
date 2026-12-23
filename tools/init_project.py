@@ -11,8 +11,9 @@ Creates or updates in the project:
   .claude/commands/agents-status.md    the /agents-status command
   .claude/commands/add-eval.md         the /add-eval command
   .claude/evals.json                   extra evals for this project, if you choose any
-  docs/requirements.md                 a template to fill in (existing file kept)
-  .gitignore                           ignores the pipeline's working folders
+  docs/, context/                      copied from templates/project (existing files kept)
+  README.md, .editorconfig, src/, tests/, scripts/   the same, only when the folder has no project in it yet
+  .gitignore                           ignores the prompt log, secrets and the pipeline's working folders
 and, if needed, runs `git init` and makes the first commit (coders' worktrees need one).
 The tools and the single usage counter stay in the multi-agent folder, so every project shares one budget.
 """
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOOKS = (ROOT / "tools" / "hooks.py").as_posix()
 MA = (ROOT / "tools" / "ma.py").as_posix()
 ADD_EVALS = (ROOT / "tools" / "add_evals.py").as_posix()
+TEMPLATE = ROOT / "templates" / "project"
 IMPORT_LINE = f"@{(ROOT / 'CLAUDE.md').as_posix()}"
 
 
@@ -41,6 +43,8 @@ WANTED = {
     "PreToolUse": {"matcher": "Agent|Task", "hooks": [hook("pre", 15)]},
     "SubagentStop": {"hooks": [hook("substop", 30)]},
     "Stop": {"hooks": [hook("stop", 30)]},
+    "UserPromptSubmit": {"hooks": [hook("prompt", 10)]},
+    "SessionStart": {"matcher": "startup|clear|compact", "hooks": [hook("start", 10)]},
 }
 
 
@@ -54,11 +58,12 @@ def write_claude_md(proj):
         return "CLAUDE.md: added the shared rules import at the top"
     f.write_text(
         f"{IMPORT_LINE}\n\n# This project\n"
-        f"- What it is: (fill in)\n- Language / stack: (fill in)\n"
-        f"- How to run tests: (fill in)\n"
+        f"Claude fills this in once docs/requirements.md is written.\n"
+        f"- What it is:\n- Language / stack:\n"
+        f"- How to run tests:\n"
         f"- GPT agents: pass `--cd {proj.as_posix()}` (or a worktree of it)\n",
         encoding="utf-8")
-    return "CLAUDE.md: created (fill in the 'This project' section)"
+    return "CLAUDE.md: created"
 
 
 # pin the model aliases so "sonnet"/"opus" (orchestrator and Agent-tool subagents) run these versions
@@ -82,7 +87,7 @@ def write_settings(proj):
         if not any(HOOKS in h.get("command", "") for e in lst for h in e.get("hooks", [])):
             lst.append(entry)
     f.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return ".claude/settings.json: usage hooks and model pins set"
+    return ".claude/settings.json: usage and session memory hooks, model pins set"
 
 
 def write_command(proj):
@@ -114,23 +119,43 @@ def write_eval_command(proj):
     return ".claude/commands/add-eval.md: /add-eval added"
 
 
-def write_requirements(proj):
-    f = proj / "docs" / "requirements.md"
-    if f.exists():
-        return "docs/requirements.md: kept"
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(
-        "# Requirements\n\n## What the app does\n- \n\n## Features\n- \n\n"
-        "## Rules it must follow\n- \n\n## What it must not do\n- \n",
-        encoding="utf-8")
-    return "docs/requirements.md: template created"
+# what a folder can hold and still count as a new project
+NOT_CODE = {".git", ".gitignore", ".gitattributes", ".claude", ".idea", ".vscode", "CLAUDE.md", "README.md",
+            "LICENSE", "docs", "context"}
+ALWAYS = {"docs", "context"}  # template folders that existing projects get too
 
 
-def write_gitignore(proj):
+def is_new(proj):
+    return all(x.name in NOT_CODE for x in proj.iterdir())
+
+
+def template_files():
+    return sorted(f.relative_to(TEMPLATE) for f in TEMPLATE.rglob("*") if f.is_file())
+
+
+def write_scaffold(proj, new):
+    """Copy the template folders and files. Never overwrites a file."""
+    made = []
+    for rel in template_files():
+        dest = proj / rel
+        if dest.exists() or not (new or rel.parts[0] in ALWAYS):
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        text = (TEMPLATE / rel).read_text(encoding="utf-8")
+        dest.write_text(text.replace("{{name}}", proj.name), encoding="utf-8")
+        made.append(rel.parts[0] + ("/" if len(rel.parts) > 1 else ""))
+    return "folders: " + ("created " + ", ".join(dict.fromkeys(made)) if made else "kept as they are")
+
+
+IGNORE = [".claude/worktrees/", ".claude/settings.local.json", ".verify/", ".env", "context/prompts.md"]
+IGNORE_NEW = ["__pycache__/", ".venv/", "node_modules/", "dist/", "build/", "target/", "out/",
+              ".idea/workspace.xml", ".DS_Store", "*.log"]
+
+
+def write_gitignore(proj, new):
     f = proj / ".gitignore"
     text = f.read_text(encoding="utf-8") if f.exists() else ""
-    missing = [x for x in (".claude/worktrees/", ".claude/settings.local.json", ".verify/", ".env")
-               if x not in text.splitlines()]
+    missing = [x for x in IGNORE + (IGNORE_NEW if new else []) if x not in text.splitlines()]
     if missing:
         if text and not text.endswith("\n"):
             text += "\n"
@@ -139,7 +164,7 @@ def write_gitignore(proj):
 
 
 SETUP_FILES = ["CLAUDE.md", ".gitignore", ".claude/settings.json", ".claude/commands/agents-status.md",
-               ".claude/commands/add-eval.md", ".claude/evals.json", "docs/requirements.md"]
+               ".claude/commands/add-eval.md", ".claude/evals.json"]
 
 
 def git(proj, *args):
@@ -152,7 +177,7 @@ def setup_git(proj):
         git(proj, "init", "-q", "-b", "main")
     if git(proj, "rev-parse", "--verify", "HEAD").returncode == 0:
         return "git: existing repo; commit the setup files when you are ready"
-    git(proj, "add", "--", *[x for x in SETUP_FILES if (proj / x).exists()])
+    git(proj, "add", "--", *[x for x in SETUP_FILES + [t.as_posix() for t in template_files()] if (proj / x).exists()])
     done = git(proj, "commit", "-q", "-m", "Set up the multi-agent pipeline")
     if done.returncode:
         return "git: first commit FAILED, make one before using the pipeline: " + (done.stderr or done.stdout).strip()
@@ -177,9 +202,11 @@ def main():
         raise SystemExit(f"error: {e}")
     proj.mkdir(parents=True, exist_ok=True)
     print(f"Setting up {proj}")
-    for step in (write_claude_md, write_settings, write_command, write_eval_command,
-                 write_requirements, write_gitignore):
+    new = is_new(proj)
+    for step in (write_claude_md, write_settings, write_command, write_eval_command):
         print("  " + step(proj))
+    for step in (write_scaffold, write_gitignore):
+        print("  " + step(proj, new))
     try:
         if chosen:
             added = add_evals.save(proj, chosen)
@@ -194,8 +221,9 @@ def main():
         raise SystemExit(f"error in .claude/evals.json: {e}")
     if not a.no_git:
         print("  " + setup_git(proj))
-    print(f"\nReady. Next:\n  1. Fill in docs/requirements.md and the 'This project' part of CLAUDE.md"
-          f"\n  2. cd \"{proj}\"\n  3. claude"
+    print(f"\nReady. Next:\n  1. Explain your project in docs/requirements.md (rough thoughts go in docs/notes/)"
+          f"\n  2. cd \"{proj}\"\n  3. claude   (answer YES if it asks to trust the folder or allow external CLAUDE.md imports;"
+          "\n             without that the agents' rules are not loaded)"
           "\n  4. Type: Read docs/requirements.md and build it using the coding pipeline")
 
 

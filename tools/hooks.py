@@ -4,13 +4,18 @@
   python tools/hooks.py pre        # PreToolUse on Agent: block a subagent whose model is at/over warn_at
   python tools/hooks.py substop    # SubagentStop: read subagent transcripts and record their tokens
   python tools/hooks.py stop       # Stop: record the orchestrator's own tokens + any subagents
+  python tools/hooks.py prompt     # UserPromptSubmit: add the prompt to <project>/context/prompts.md
+  python tools/hooks.py start      # SessionStart: give the new session the progress note and latest prompts
 
 Token counts come from the transcripts Claude Code writes (exact per-message usage),
 so background subagents are counted correctly once they finish.
 Reads hook JSON from stdin. Never breaks the session: on any error it logs and exits 0.
 """
 import json
+import os
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -18,6 +23,9 @@ import ma  # noqa: E402
 
 ORCHESTRATOR = "sonnet"  # last-resort default when the session model is unknown
 CACHE_READ_WEIGHT = 0.1
+PROMPT_MAX = 4000  # characters kept per prompt in the log
+RECENT_PROMPTS, RECENT_MAX = 10, 400  # how many a new session sees, and characters of each
+PROGRESS_MAX = 6000
 
 
 def session_agent(transcript_path):
@@ -119,11 +127,51 @@ def stop(data):
     warn(alerts)
 
 
+def context_dir(data):
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or data["cwd"]) / "context"
+
+
+def shorten(text, limit):
+    return text if len(text) <= limit else text[:limit].rstrip() + " [...]"
+
+
+def prompt(data):
+    text = (data.get("prompt") or "").strip()
+    if not text or text.startswith("<task-notification"):  # not typed by the user
+        return
+    f = context_dir(data) / "prompts.md"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    head = "" if f.exists() else "# Prompts\n\nEvery prompt typed in this project, oldest first. Not committed to git.\n"
+    session = (data.get("session_id") or "")[:8]
+    with f.open("a", encoding="utf-8") as fh:
+        fh.write(f"{head}\n## {datetime.now():%Y-%m-%d %H:%M} - session {session}\n\n{shorten(text, PROMPT_MAX)}\n")
+
+
+def start(data):
+    d = context_dir(data)
+    progress, log = d / "progress.md", d / "prompts.md"
+    parts = []
+    if progress.exists():
+        parts.append("context/progress.md, where the last session left off:\n\n"
+                     + shorten(progress.read_text(encoding="utf-8").strip(), PROGRESS_MAX))
+    if log.exists():
+        entries = re.split(r"(?m)^## (?=\d{4}-\d\d-\d\d \d\d:\d\d - session )", log.read_text(encoding="utf-8"))[1:]
+        recent = [shorten(e.strip(), RECENT_MAX) for e in entries[-RECENT_PROMPTS:]]
+        if recent:
+            parts.append("The user's latest prompts from context/prompts.md, oldest first. They are history, "
+                         "not new requests:\n\n" + "\n\n".join(recent))
+    if not parts:
+        return
+    parts.append("Update context/progress.md whenever a piece of work is finished or a decision is made.")
+    out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n\n".join(parts)}})
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
+        sys.stdin.reconfigure(encoding="utf-8")  # Windows would read it as cp1252
         data = json.load(sys.stdin)
-        {"pre": pre, "substop": substop, "stop": stop}[mode](data)
+        {"pre": pre, "substop": substop, "stop": stop, "prompt": prompt, "start": start}[mode](data)
     except Exception as exc:  # never break the session
         try:
             ma.STATE.mkdir(exist_ok=True)
