@@ -26,9 +26,9 @@ All projects share this folder's tools and one usage counter, so the 90% warning
    ```
    setup claude
    ```
-   You can also pass the folder: `setup claude D:\Projects\my-app`. The command is a small launcher, `%USERPROFILE%\.local\bin\setup.bat`, that calls this folder's `setup.bat`. If it is missing (a new computer, say), run `D:\Projects\Multi-agent\setup.bat` directly. It links the shared rules, pins the models, adds the hooks and commands, creates the folder structure below, asks which extra evals you want, and makes the first git commit. It's safe to run again, and it keeps existing files and settings.
-2. Explain your project in `docs/requirements.md`. Rough thoughts, sketches and links go in `docs/notes/`.
-3. Run `claude` in that folder, answer **yes** when it asks to trust the folder and allow the external `CLAUDE.md` import (without it, the orchestrator's rules are not loaded), then type: `Read docs/requirements.md and build it using the coding pipeline`.
+   You can also pass the folder: `setup claude D:\Projects\my-app`. The command is a small launcher, `%USERPROFILE%\.local\bin\setup.bat`, that calls this folder's `setup.bat`. If it is missing (a new computer, say), run `D:\Projects\Multi-agent\setup.bat` directly. It links the shared rules, pins the models, adds the hooks and commands, creates the folder structure below, and makes the first git commit. It asks no questions; `/start-project` suggests extra evals later. It's safe to run again, and it keeps existing files and settings.
+2. Optional: write your idea in `docs/requirements.md`. Rough thoughts, sketches and links go in `docs/notes/`.
+3. Run `claude` in that folder, answer **yes** when it asks to trust the folder and allow the external `CLAUDE.md` import (without it, the orchestrator's rules are not loaded), then type `/start-project`. It works in four steps and waits for your approval after each: requirements (it interviews you one question at a time), architecture and plan, design system (only if there are screens), then the build, one phase at a time.
 
 ### What setup creates
 ```
@@ -36,15 +36,17 @@ my-app/
   README.md              what the project is and how to run it
   CLAUDE.md              rules for Claude in this project
   docs/
-    requirements.md      you explain the project here
+    requirements.md      what to build: your idea, then numbered requirements
     notes/               your rough thoughts, sketches, links
     architecture.md      how it is built and why (Claude fills it in)
+    plan.md              build phases and their status
+    design.md            design system, screen states, accessibility rules
   context/
     progress.md          where things stand, kept up to date by Claude
     prompts.md           every prompt you type, logged automatically (not committed)
   src/  tests/  scripts/ empty until the kind of project is known
 ```
-The layout is the same for a Java, Python or web project. Claude sets up the stack's own layout inside it once your requirements name one. If the folder already has code in it, setup only adds `docs/` and `context/`. To change what new projects get, edit `templates/project/`.
+The layout is the same for a Java, Python or web project. Claude sets up the stack's own layout inside it once your requirements name one. If the folder already has code in it, setup only adds `docs/`, `context/` and the commands. To change what new projects get, edit `templates/project/`.
 
 **Memory between sessions:** each new session starts with `progress.md` and your last 10 prompts already loaded. `prompts.md` stays out of git because prompts can contain passwords or private details.
 

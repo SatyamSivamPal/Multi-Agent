@@ -17,7 +17,8 @@ The user calls agents by their nicknames (Boss, Coder, Scout, Tester, Researcher
 Always give the Agent tool an explicit `model`. Without one, the subagent inherits the session's model.
 
 ## Projects made with setup.bat
-- Before planning, read `docs/requirements.md` and everything in `docs/notes/`. If they are still empty, ask the user to fill in `docs/requirements.md`; don't interview them.
+- When the user wants to start or build a project whose requirements are not approved yet, read `.claude/commands/start-project.md` in the project and follow it, even if they didn't type `/start-project`: interview one question at a time, then architecture and plan, design, build, with their approval after each step. No code before the build step.
+- Read `docs/requirements.md` and everything in `docs/notes/` before asking anything.
 - The starting layout is neutral on purpose. Don't assume a web project. Once the requirements or the user name the kind of project, lay out `src/` and `tests/` the standard way for that stack (Maven or Gradle for Java, a package for Python, the framework's own layout for web), then fill in "This project" in the project's `CLAUDE.md`, "Run it" in `README.md`, and `docs/architecture.md`.
 - `context/progress.md` is the handover to the next session. Update it whenever a piece of work is finished or a decision is made: where things stand, done, next, open problems. Rewrite it rather than adding to it, and keep it under a page.
 - A hook logs every prompt to `context/prompts.md`. Don't edit it. Read it when the user refers to something from an earlier session.

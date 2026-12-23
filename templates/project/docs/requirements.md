@@ -1,30 +1,31 @@
-# About this project
+# Requirements
 
-Fill in what you know and leave the rest blank. Rough notes are fine. Longer thoughts, sketches and links go in `docs/notes/`.
+Write your idea in section 1 if you like, or leave it blank. Then type `/start-project` in Claude Code: it asks you questions one at a time and fills in the rest.
 
-## The idea, in my own words
-
-
-## Who it is for, and what problem it solves
+## 1. The idea, in my own words
 
 
-## Kind of project
-<!-- For example: Java app (IntelliJ), Python tool, website, mobile app. Blank = Claude suggests one. -->
-- Kind:
-- Language or tools I want:
+## 2. Summary
+- Who it is for:
+- Problem it solves:
+- Kind of project (Java app, Python tool, website, ...):
+- Language and tools:
 
-## Features
-Must have:
-- 
+## 3. Must have
+<!-- One block per requirement. "Done when" must be something you can test.
+### R1. Add an expense
+Done when:
+- [ ] Saving an amount, category and date shows the expense in the list
+- [ ] An empty amount shows an error and saves nothing
+-->
 
-Nice to have:
-- 
+## 4. Nice to have
 
-## Rules it must follow
-- 
+## 5. Rules and limits
+<!-- Speed, privacy, offline use, budget, devices, ... -->
 
-## What it must not do
-- 
+## 6. Out of scope
+<!-- Claude must not build anything listed here. -->
 
-## It is done when
-- 
+## 7. Assumptions
+<!-- Things Claude decided because you had no preference. -->

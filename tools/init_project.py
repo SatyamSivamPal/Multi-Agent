@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Link a project folder to the shared multi-agent setup.
 
-  python D:/Projects/Multi-agent/tools/init_project.py [project folder] [--evals id,id | --no-evals] [--no-git]
+  python D:/Projects/Multi-agent/tools/init_project.py [project folder] [--evals id,id] [--no-git]
 
 Or run setup.bat inside the project folder. The default folder is the current one.
 
@@ -10,8 +10,8 @@ Creates or updates in the project:
   .claude/settings.json                the usage hooks, pointing at the shared tools (existing settings kept)
   .claude/commands/agents-status.md    the /agents-status command
   .claude/commands/add-eval.md         the /add-eval command
-  .claude/evals.json                   extra evals for this project, if you choose any
-  docs/, context/                      copied from templates/project (existing files kept)
+  .claude/evals.json                   extra evals for this project, only with --evals (otherwise added inside the project)
+  docs/, context/, /start-project      copied from templates/project (existing files kept)
   README.md, .editorconfig, src/, tests/, scripts/   the same, only when the folder has no project in it yet
   .gitignore                           ignores the prompt log, secrets and the pipeline's working folders
 and, if needed, runs `git init` and makes the first commit (coders' worktrees need one).
@@ -122,7 +122,7 @@ def write_eval_command(proj):
 # what a folder can hold and still count as a new project
 NOT_CODE = {".git", ".gitignore", ".gitattributes", ".claude", ".idea", ".vscode", "CLAUDE.md", "README.md",
             "LICENSE", "docs", "context"}
-ALWAYS = {"docs", "context"}  # template folders that existing projects get too
+ALWAYS = {"docs", "context", ".claude"}  # template folders that existing projects get too
 
 
 def is_new(proj):
@@ -188,8 +188,7 @@ def setup_git(proj):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("project", nargs="?", default=".")
-    p.add_argument("--evals", help="extra eval ids to add without the menu (see add_evals.py --list)")
-    p.add_argument("--no-evals", action="store_true", help="skip the evals menu")
+    p.add_argument("--evals", help="extra eval ids to add (see add_evals.py --list)")
     p.add_argument("--no-git", action="store_true")
     a = p.parse_args()
     proj = Path(a.project).resolve()
@@ -208,12 +207,7 @@ def main():
     for step in (write_scaffold, write_gitignore):
         print("  " + step(proj, new))
     try:
-        if chosen:
-            added = add_evals.save(proj, chosen)
-        elif not a.no_evals and sys.stdin.isatty():
-            added = add_evals.menu(proj)
-        else:
-            added = []
+        added = add_evals.save(proj, chosen) if chosen else []
         cfg = evals.load(proj)
         print(f"  evals: {len(cfg['gates'])} must-pass, {len(cfg['scored'])} scored"
               + (f" (added: {', '.join(added)})" if added else ""))
@@ -221,10 +215,10 @@ def main():
         raise SystemExit(f"error in .claude/evals.json: {e}")
     if not a.no_git:
         print("  " + setup_git(proj))
-    print(f"\nReady. Next:\n  1. Explain your project in docs/requirements.md (rough thoughts go in docs/notes/)"
+    print(f"\nReady. Next:\n  1. Optional: write your idea in docs/requirements.md, rough thoughts in docs/notes/"
           f"\n  2. cd \"{proj}\"\n  3. claude   (answer YES if it asks to trust the folder or allow external CLAUDE.md imports;"
           "\n             without that the agents' rules are not loaded)"
-          "\n  4. Type: Read docs/requirements.md and build it using the coding pipeline")
+          "\n  4. Type: /start-project   (it asks you questions one at a time, then plans, designs and builds)")
 
 
 if __name__ == "__main__":

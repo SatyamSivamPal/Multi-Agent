@@ -1,6 +1,6 @@
 # Architecture
 
-Claude fills this in once the requirements are clear, and keeps it up to date.
+Claude fills this in during step 2 of `/start-project`, and keeps it up to date.
 
 ## Overview
 (The main parts and how they fit together.)
@@ -9,5 +9,5 @@ Claude fills this in once the requirements are clear, and keeps it up to date.
 (Where things live in `src/` and `tests/`.)
 
 ## Decisions
-| Date | Decision | Why |
-|---|---|---|
+| Date | Choice | Option A | Option B | Trade-off | Picked, and why |
+|---|---|---|---|---|---|
